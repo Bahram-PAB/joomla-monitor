@@ -93,15 +93,15 @@ def main():
         # Add source badge
         source_badge = "🔄 آپدیت‌شده" if source == "recently-updated" else "🆕 جدید"
 
-        caption = f"""{emoji} {name}
+        # Build caption with length limit (Telegram max 1024 chars for photo caption)
+        header = f"{emoji} {name}\n\n"
+        footer = f"\n\n🏷 {category}\n{source_badge}\n🔗 {link}"
+        max_desc_len = 1024 - len(header) - len(footer) - 10  # 10 chars safety margin
 
-{description}
+        if len(description) > max_desc_len:
+            description = description[:max_desc_len].rsplit(" ", 1)[0] + "..."
 
-🏷 {category}
-
-{source_badge}
-
-🔗 {link}"""
+        caption = f"{header}{description}{footer}"
 
         if send_photo_with_caption(bot_token, chat_id, image_url, caption):
             print(f"[{i+1}/{len(extensions)}] {name} ({source})", file=sys.stderr)
