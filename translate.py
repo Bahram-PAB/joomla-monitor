@@ -21,11 +21,11 @@ SYSTEM_PROMPT = """تو یک متخصص حرفه‌ای طراحی وب و تو�
 
 
 FREE_MODELS = [
-    "oc/deepseek-v4-flash-free",
-    "oc/mimo-v2.5-free",
-    "oc/nemotron-3-ultra-free",
-    "oc/ling-3.0-flash-free",
-    "oc/laguna-s-2.1-free",
+    "deepseek-v4-flash-free",
+    "mimo-v2.5-free",
+    "nemotron-3-ultra-free",
+    "ling-3.0-flash-free",
+    "laguna-s-2.1-free",
 ]
 
 
