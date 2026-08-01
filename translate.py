@@ -21,11 +21,11 @@ SYSTEM_PROMPT = """تو یک متخصص حرفه‌ای طراحی وب و تو�
 
 
 FREE_MODELS = [
-    "google/gemma-4-31b-it:free",
-    "nvidia/nemotron-3-nano-30b-a3b:free",
-    "nvidia/nemotron-nano-12b-v2-vl:free",
-    "nvidia/nemotron-nano-9b-v2:free",
-    "openai/gpt-oss-20b:free",
+    "oc/deepseek-v4-flash-free",
+    "oc/mimo-v2.5-free",
+    "oc/nemotron-3-ultra-free",
+    "oc/ling-3.0-flash-free",
+    "oc/laguna-s-2.1-free",
 ]
 
 
@@ -56,15 +56,15 @@ def clean_translation(text):
 
 def translate_to_persian(text):
     """Translate English text to professional Persian using OpenRouter API."""
-    api_key = os.environ.get("OPENROUTER_API_KEY", "")
+    api_key = os.environ.get("OPENCODE_API_KEY", "")
     if not api_key:
-        print("Warning: OPENROUTER_API_KEY not set, skipping translation", file=__import__('sys').stderr)
+        print("Warning: OPENCODE_API_KEY not set, skipping translation", file=__import__('sys').stderr)
         return text
 
     for model in FREE_MODELS:
         try:
             resp = requests.post(
-                "https://openrouter.ai/api/v1/chat/completions",
+                "https://opencode.ai/zen/v1/chat/completions",
                 headers={
                     "Authorization": f"Bearer {api_key}",
                     "Content-Type": "application/json",
