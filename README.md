@@ -7,7 +7,7 @@
 - ✅ Fetches newly listed free extensions from [extensions.joomla.org](https://extensions.joomla.org/browse/new/)
 - ✅ Filters only **free** extensions
 - ✅ Sends each extension as a **photo with caption** to a Telegram group
-- ✅ Translates descriptions to **Persian (Farsi)**
+- ✅ Translates descriptions to **Persian (Farsi)**/ use reliable Ai API!!!!
 - ✅ Runs automatically via **GitHub Actions** every 24 hours
 - ✅ Remembers previously sent extensions (no duplicates)
 
