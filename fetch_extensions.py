@@ -119,8 +119,9 @@ def parse_extensions(html, source="new"):
             src = img_el["src"]
             image_url = BASE_URL + src if src.startswith("/") else src
 
-        label_el = ext_div.select_one(".label")
-        price_type = label_el.get_text(strip=True) if label_el else "Unknown"
+        # Price badge moved to .extension-type .badge (site redesign)
+        badge_el = ext_div.select_one(".extension-type .badge")
+        price_type = badge_el.get_text(strip=True) if badge_el else "Unknown"
 
         cat_el = ext_div.select_one(".extension-category")
         category = cat_el.get_text(strip=True) if cat_el else ""
