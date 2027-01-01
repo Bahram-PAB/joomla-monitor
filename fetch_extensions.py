@@ -205,6 +205,7 @@ PERSIAN_CATEGORIES = {
 
 def main():
     seen = load_seen()
+    print(f"Seen list loaded: {len(seen)} entries", file=sys.stderr)
     all_extensions = []
 
     # Fetch from "new" page
@@ -246,6 +247,7 @@ def main():
         new_free = enrich_with_details(new_free)
 
     save_seen(seen)
+    print(f"Seen list saved: {len(seen)} entries", file=sys.stderr)
 
     result = {"count": len(new_free), "extensions": new_free}
     print(json.dumps(result, ensure_ascii=False, indent=2))
