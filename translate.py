@@ -28,10 +28,14 @@ FREE_MODELS = [
     "laguna-s-2.1-free",
 ]
 
-# (endpoint, env var, models) tried in order
+# (endpoint, env var, models, extra payload) tried in order
 PROVIDERS = [
-    ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", ["openrouter/free"]),
-    ("https://opencode.ai/zen/v1/chat/completions", "OPENCODE_API_KEY", FREE_MODELS),
+    ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+     "GEMINI_API_KEY", ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"], {}),
+    # OpenRouter free router picks reasoning models: turn reasoning off or content comes back empty
+    ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY",
+     ["openrouter/free"], {"reasoning": {"effort": "none", "exclude": True}}),
+    ("https://opencode.ai/zen/v1/chat/completions", "OPENCODE_API_KEY", FREE_MODELS, {}),
 ]
 
 
@@ -62,7 +66,7 @@ def clean_translation(text):
 
 def translate_to_persian(text):
     """Translate English text to professional Persian using free LLM APIs."""
-    for url, env_var, models in PROVIDERS:
+    for url, env_var, models, extra in PROVIDERS:
         api_key = os.environ.get(env_var, "")
         if not api_key:
             continue
@@ -81,6 +85,7 @@ def translate_to_persian(text):
                             {"role": "user", "content": f"فقط ترجمه فارسی این متن را بنویس (بدون توضیح اضافه):\n\n{text}"},
                         ],
                         "max_tokens": 500,
+                        **extra,
                     },
                     timeout=30,
                 )
