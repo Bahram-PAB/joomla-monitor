@@ -28,6 +28,12 @@ FREE_MODELS = [
     "laguna-s-2.1-free",
 ]
 
+# (endpoint, env var, models) tried in order
+PROVIDERS = [
+    ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY", ["openrouter/free"]),
+    ("https://opencode.ai/zen/v1/chat/completions", "OPENCODE_API_KEY", FREE_MODELS),
+]
+
 
 def clean_translation(text):
     """Remove chain-of-thought artifacts and keep only Persian translation."""
@@ -55,48 +61,47 @@ def clean_translation(text):
 
 
 def translate_to_persian(text):
-    """Translate English text to professional Persian using OpenRouter API."""
-    api_key = os.environ.get("OPENCODE_API_KEY", "")
-    if not api_key:
-        print("Warning: OPENCODE_API_KEY not set, skipping translation", file=__import__('sys').stderr)
-        return text
-
-    for model in FREE_MODELS:
-        try:
-            resp = requests.post(
-                "https://opencode.ai/zen/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": model,
-                    "messages": [
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": f"فقط ترجمه فارسی این متن را بنویس (بدون توضیح اضافه):\n\n{text}"},
-                    ],
-                    "max_tokens": 500,
-                },
-                timeout=30,
-            )
-            data = resp.json()
-            if "choices" in data and data["choices"]:
-                content = data["choices"][0]["message"]["content"]
-                if content and content.strip() != text.strip():
-                    cleaned = clean_translation(content)
-                    if cleaned and cleaned.strip() != text.strip():
-                        print(f"  Translated with {model}", file=__import__('sys').stderr)
-                        return cleaned
-                else:
-                    print(f"  Model {model} returned same text, trying next...", file=__import__('sys').stderr)
-                    continue
-            else:
-                error_msg = data.get("error", {}).get("message", "unknown")
-                print(f"  Model {model} error: {error_msg}", file=__import__('sys').stderr)
-                continue
-        except Exception as e:
-            print(f"  Model {model} exception: {e}", file=__import__('sys').stderr)
+    """Translate English text to professional Persian using free LLM APIs."""
+    for url, env_var, models in PROVIDERS:
+        api_key = os.environ.get(env_var, "")
+        if not api_key:
             continue
+        for model in models:
+            try:
+                resp = requests.post(
+                    url,
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": model,
+                        "messages": [
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": f"فقط ترجمه فارسی این متن را بنویس (بدون توضیح اضافه):\n\n{text}"},
+                        ],
+                        "max_tokens": 500,
+                    },
+                    timeout=30,
+                )
+                data = resp.json()
+                if "choices" in data and data["choices"]:
+                    content = data["choices"][0]["message"]["content"]
+                    if content and content.strip() != text.strip():
+                        cleaned = clean_translation(content)
+                        if cleaned and cleaned.strip() != text.strip():
+                            print(f"  Translated with {model}", file=__import__('sys').stderr)
+                            return cleaned
+                    else:
+                        print(f"  Model {model} returned same text, trying next...", file=__import__('sys').stderr)
+                        continue
+                else:
+                    error_msg = data.get("error", {}).get("message", "unknown")
+                    print(f"  Model {model} error: {error_msg}", file=__import__('sys').stderr)
+                    continue
+            except Exception as e:
+                print(f"  Model {model} exception: {e}", file=__import__('sys').stderr)
+                continue
 
     print("Warning: All translation models failed, returning original text", file=__import__('sys').stderr)
     return text

@@ -24,24 +24,18 @@ jobs:
       - name: Create data directory
         run: mkdir -p data
 
-      - name: Restore seen extensions cache
+      - name: Restore/save seen extensions cache
         uses: actions/cache@v4
         with:
           path: data/seen.json
           key: joomla-seen-${{ github.run_id }}
           restore-keys: |
-            joomla-seen-main
+            joomla-seen-
 
       - name: Fetch and send extensions
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          
         run: python main.py
-
-      - name: Save seen extensions cache
-        uses: actions/cache/save@v4
-        with:
-          path: data/seen.json
-          key: joomla-seen-main
