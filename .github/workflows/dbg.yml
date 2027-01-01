@@ -4,14 +4,14 @@ jobs:
   t:
     runs-on: ubuntu-latest
     steps:
-      - name: probe openrouter
+      - name: probe openrouter reasoning off
         env:
           K: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          for M in meta-llama/llama-3.3-70b-instruct:free qwen/qwen3-next-80b-a3b-instruct:free google/gemma-3-27b-it:free mistralai/mistral-small-3.2-24b-instruct:free openrouter/free; do
-            echo "== $M =="
-            curl -s https://openrouter.ai/api/v1/chat/completions \
-              -H "Authorization: Bearer $K" -H "Content-Type: application/json" \
-              -d "{\"model\":\"$M\",\"messages\":[{\"role\":\"system\",\"content\":\"تو مترجم فارسی هستی. فقط ترجمه را بنویس.\"},{\"role\":\"user\",\"content\":\"Joomla SEO plugin that adds schema markup and sitemap support.\"}],\"max_tokens\":300}" | head -c 500
-            echo
-          done
+          BODY='{"model":"openrouter/free","reasoning":{"effort":"none","exclude":true},"max_tokens":1500,"messages":[{"role":"system","content":"تو مترجم فارسی هستی. فقط ترجمه را بنویس."},{"role":"user","content":"Joomla SEO plugin that adds schema markup and sitemap support."}]}'
+          echo "== effort none =="
+          curl -s https://openrouter.ai/api/v1/chat/completions -H "Authorization: Bearer $K" -H "Content-Type: application/json" -d "$BODY" | head -c 700
+          echo
+          echo "== effort none, no exclude =="
+          curl -s https://openrouter.ai/api/v1/chat/completions -H "Authorization: Bearer $K" -H "Content-Type: application/json" -d '{"model":"openrouter/free","reasoning":{"effort":"none"},"max_tokens":800,"messages":[{"role":"system","content":"تو مترجم فارسی هستی. فقط ترجمه را بنویس."},{"role":"user","content":"Joomla SEO plugin that adds schema markup and sitemap support."}]}' | head -c 700
+          echo
